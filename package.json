@@ -1,0 +1,42 @@
+{
+  "name": "@netaro/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "netaro: the Netaro command line for people and agents, and the local MCP server (netaro mcp). A thin client over the API.",
+  "license": "Apache-2.0",
+  "homepage": "https://docs.netaro.xyz/guides/cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yash-netaro/netaro-cli.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "netaro": "bin/netaro.mjs"
+  },
+  "files": [
+    "bin/netaro.mjs",
+    "dist/netaro.mjs",
+    "dist/THIRD-PARTY-LICENSES.txt",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  }
+}

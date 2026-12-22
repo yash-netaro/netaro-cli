@@ -1,0 +1,48 @@
+# Releases @netaro/cli from the public netaro-cli repository with npm trusted publishing (OIDC):
+# no token and no secret. On a tag v<version> (v0.1.1 for version 0.1.1) it runs npm ci, build and
+# test, then `npm stage publish`: the version waits in npm's staging area until a maintainer
+# approves it with 2FA (`npm stage approve <stage-id>` or the Staged Packages tab on npmjs.com).
+# Trusted publishing adds provenance itself (public repository, public package), so there is no
+# --provenance flag. Version 0.1.0 is published once by hand (npm sets up trusted publishing only
+# on a package that exists); see README.md, "Releasing".
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  id-token: write # npm trusted publishing (OIDC)
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest # trusted publishing needs a GitHub-hosted runner
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false # no cache in a release job
+      # Trusted publishing needs npm 11.5.1 or later; `npm stage publish` needs 11.15.0 or later.
+      - run: npm install -g npm@11
+      - name: npm is 11.15.0 or later
+        run: |
+          v="$(npm --version)"
+          node -e "const [a,b]=process.argv[1].split('.').map(Number); process.exit(a>11||(a===11&&b>=15)?0:1)" "$v" \
+            || { echo "npm $v is older than 11.15.0"; exit 1; }
+      - name: The tag matches the package version
+        run: |
+          want="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$want" ]; then echo "Tag $GITHUB_REF_NAME, package wants $want"; exit 1; fi
+      - name: The version isn't on npm yet
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          if npm view "@netaro/cli@$v" version >/dev/null 2>&1; then echo "@netaro/cli@$v is already published"; exit 1; fi
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm stage publish --access public
